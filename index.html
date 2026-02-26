@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Project Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>📊 Project Dashboard</h1>
+  </header>
+
+  <section class="form-section">
+    <h2>Add New Project</h2>
+    <form action="/add-project" method="POST" enctype="multipart/form-data">
+      <input type="text" name="title" placeholder="Project Title" required />
+      <textarea name="description" placeholder="Project Description"></textarea>
+      <input type="date" name="deadline" required />
+      <input type="file" name="projectImage" accept="image/*" />
+      <button type="submit">Add Project</button>
+    </form>
+  </section>
+
+  <section class="dashboard">
+    <h2>Recent Projects</h2>
+    <div id="projectList" class="project-grid"></div>
+  </section>
+
+  <script>
+    async function loadProjects() {
+      const res = await fetch("/projects");
+      const projects = await res.json();
+      const container = document.getElementById("projectList");
+      container.innerHTML = projects
+        .map(
+          (p) => `
+        <div class="project-card">
+          <img src="${p.image}" alt="Project Image" />
+          <h3>${p.title}</h3>
+          <p>${p.description}</p>
+          <p>🗓️ Deadline: ${p.deadline}</p>
+          <p>📅 Added: ${p.createdAt}</p>
+          <a href="/delete-project?id=${p._id}" class="delete-btn">🗑️ Delete</a>
+        </div>
+      `
+        )
+        .join("");
+    }
+    loadProjects();
+  </script>
+</body>
+</html>
